@@ -37,14 +37,15 @@ export class FeedsDb {
   }
 
   static async update(id: string, updates: Partial<Omit<FeedRecord, 'id'>>): Promise<void> {
+    const ALLOWED_COLUMNS = new Set(['time', 'amount']);
     const values: (Date | number | string)[] = [];
-    const updateEntries = Object.entries(updates);
+    const updateEntries = Object.entries(updates).filter(([key]) => ALLOWED_COLUMNS.has(key));
     if (updateEntries.length === 0) return;
 
     const setClauses = updateEntries.map(([key, value], index) => {
       if (value !== undefined) {
         values.push(value);
-        return `${key} = $${index + 1}`;
+        return `"${key}" = $${index + 1}`;
       }
       return null;
     }).filter((clause): clause is string => clause !== null);
